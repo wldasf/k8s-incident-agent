@@ -23,3 +23,21 @@ jobs:
         run: |
           terraform -chdir=infra/aws/cluster init -backend=false 
           terraform -chdir=infra/aws/cluster validate
+  yamllint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Install yamllint
+        uses: pip install yamllint
+      - name: Yamllint Format
+        run: yamllint .github infra/aws/k8s
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Shellcheck Format
+        run: shellcheck infra/aws/scripts/*.sh
+        
