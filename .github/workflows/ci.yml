@@ -1,12 +1,13 @@
+---
 name: CI
 on:
-  push: 
+  push:
     branches: [AWS]
-  pull_request: 
+  pull_request:
 jobs:
   terraform:
     runs-on: ubuntu-latest
-    steps: 
+    steps:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Install terraform
@@ -16,12 +17,12 @@ jobs:
       - name: Terraform Format
         run: terraform fmt -check -recursive infra/aws
       - name: Bootstrap Init and Validate
-        run: | 
+        run: |
           terraform -chdir=infra/aws/bootstrap init -backend=false
           terraform -chdir=infra/aws/bootstrap validate
-      - name: Cluster Init and Validate  
+      - name: Cluster Init and Validate
         run: |
-          terraform -chdir=infra/aws/cluster init -backend=false 
+          terraform -chdir=infra/aws/cluster init -backend=false
           terraform -chdir=infra/aws/cluster validate
   yamllint:
     runs-on: ubuntu-latest
@@ -40,3 +41,4 @@ jobs:
         uses: actions/checkout@v6
       - name: Shellcheck Format
         run: shellcheck infra/aws/scripts/*.sh
+        

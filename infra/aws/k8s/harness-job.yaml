@@ -1,3 +1,4 @@
+---
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -7,7 +8,7 @@ spec:
   backoffLimit: 0
   activeDeadlineSeconds: 7200
   ttlSecondsAfterFinished: 3600
-  template: 
+  template:
     spec:
       serviceAccountName: harness
       restartPolicy: Never
@@ -26,3 +27,4 @@ spec:
             requests:
               cpu: 250m
               memory: 512Mi
+              
