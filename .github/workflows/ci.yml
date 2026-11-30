@@ -29,7 +29,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Install yamllint
-        uses: pip install yamllint
+        run: pip install yamllint
       - name: Yamllint Format
         run: yamllint .github infra/aws/k8s
 
@@ -40,4 +40,3 @@ jobs:
         uses: actions/checkout@v6
       - name: Shellcheck Format
         run: shellcheck infra/aws/scripts/*.sh
-        
