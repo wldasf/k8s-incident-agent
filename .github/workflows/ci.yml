@@ -41,3 +41,13 @@ jobs:
         uses: actions/checkout@v6
       - name: Shellcheck Format
         run: shellcheck infra/aws/scripts/*.sh
+
+  kubeconform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Kubeconform Format
+        run: |
+              curl -sL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz
+              ./kubeconform -strict -summary infra/aws/k8s/
