@@ -11,11 +11,30 @@ spec:
   template:
     spec:
       serviceAccountName: harness
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       restartPolicy: Never
       nodeSelector:
         workload-tier: observability
+      volumes:
+        - name: results
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
       containers:
         - name: harness
+          volumeMounts:
+            - name: results
+              mountPath: "/app/results"
+            - name: tmp 
+              mountPath: "/tmp"
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           image: ${HARNESS_IMAGE}
           args: ["--scenario", "APP-01", "--policy", "balanced", "--smoke"]
           env:
