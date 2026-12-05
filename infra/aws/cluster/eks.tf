@@ -1,3 +1,5 @@
+#trivy:ignore:AVD-AWS-0040 Public endpoint is limited to the operator IP by public_access_cidrs
+#trivy:ignore:AVD-AWS-0039 EKS >= 1.28 envelope-encrypts all Kubernetes API data by default
 resource "aws_eks_cluster" "main" {
   name     = "incident-agent"
   version  = "1.37"
