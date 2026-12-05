@@ -42,6 +42,8 @@ spec:
               value: "incident-agent/gemini-api-key"
             - name: RESULTS_BUCKET
               value: "k8s-incident-agent-results-c897c1b9"
+            - name: HOME
+              value: "/tmp"
           resources:
             requests:
               cpu: 250m
