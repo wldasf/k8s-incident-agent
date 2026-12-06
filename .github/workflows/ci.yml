@@ -62,3 +62,13 @@ jobs:
           docker run --rm -v "$PWD:/src:ro" \
           aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
           config --severity HIGH,CRITICAL /src/infra/aws --exit-code 1
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Install tests
+        run: pip install -r requirements.txt pytest
+      - name: Run tests
+        run: python -m pytest tests/
