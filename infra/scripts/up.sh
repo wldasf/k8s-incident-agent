@@ -8,7 +8,7 @@ cd "$TF_DIR"
 
 echo "==> terraform apply"
 terraform init -input=false
-terraform apply -auto-approve
+terraform apply
 
 CP_IP="$(terraform output -raw control_plane_ip)"
 # Servers are recreated with new host keys but often reuse IPs; clear stale entries.
