@@ -1,0 +1,74 @@
+---
+name: CI
+on:
+  push:
+    branches: [AWS]
+  pull_request:
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Install terraform
+        uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
+        with:
+          terraform_version: v1.17.2
+      - name: Terraform Format
+        run: terraform fmt -check -recursive infra/aws
+      - name: Bootstrap Init and Validate
+        run: |
+          terraform -chdir=infra/aws/bootstrap init -backend=false
+          terraform -chdir=infra/aws/bootstrap validate
+      - name: Cluster Init and Validate
+        run: |
+          terraform -chdir=infra/aws/cluster init -backend=false
+          terraform -chdir=infra/aws/cluster validate
+  yamllint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Install yamllint
+        run: pip install yamllint==1.38.0
+      - name: Yamllint Format
+        run: yamllint .github infra/aws/k8s
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Shellcheck Format
+        run: shellcheck infra/aws/scripts/*.sh
+
+  kubeconform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Kubeconform Format
+        run: |
+         curl -sL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz | tar xz
+         ./kubeconform -strict -kubernetes-version 1.37.0 -summary infra/aws/k8s/
+
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Trivy Scan
+        run: |
+          docker run --rm -v "$PWD:/src:ro" \
+          aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+          config --severity HIGH,CRITICAL /src/infra/aws --exit-code 1
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Install tests
+        run: pip install -r requirements.txt pytest==9.1.1
+      - name: Run tests
+        run: python -m pytest tests/

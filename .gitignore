@@ -8,7 +8,10 @@
 **/*.tfstate
 **/*.tfstate.*
 **/.terraform/
-**/.terraform.lock.hcl
+
+# Terraform plan (Can contain sensitive values)
+**/tfplan
+
 
 # Python
 __pycache__/

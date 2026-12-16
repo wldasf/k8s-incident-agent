@@ -1,0 +1,51 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: harness-run
+  namespace: harness
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 7200
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      serviceAccountName: harness
+      securityContext:
+        runAsUser: 10001
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      restartPolicy: Never
+      nodeSelector:
+        workload-tier: observability
+      volumes:
+        - name: results
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+      containers:
+        - name: harness
+          volumeMounts:
+            - name: results
+              mountPath: "/app/results"
+            - name: tmp 
+              mountPath: "/tmp"
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          image: ${HARNESS_IMAGE}
+          args: ["--scenario", "APP-01", "--policy", "balanced", "--smoke"]
+          env:
+            - name: LLM_SECRET_ID
+              value: "incident-agent/gemini-api-key"
+            - name: RESULTS_BUCKET
+              value: "k8s-incident-agent-results-c897c1b9"
+            - name: HOME
+              value: "/tmp"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
