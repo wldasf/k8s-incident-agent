@@ -50,7 +50,7 @@ Create `infra/terraform/terraform.tfvars` from the example file and add your
 Hetzner token and public IP address. Then:
 
 ```bash
-make up              # provision four servers and install k3s
+make up              # provision four servers and install k3s but requires approval at the plan stage
 make observability   # Prometheus and Loki
 make workload        # Online Boutique and Chaos Mesh
 make verify          # check everything is healthy
@@ -80,7 +80,8 @@ python3 harness/analyse.py results/*.jsonl
 
 If your public IP address changes, `make fixip` updates the firewall. Run
 `make down` to destroy the cluster when finished; servers are billed while they
-exist.
+exist. Additionally, if `terraform apply` fails with `resource_unavailable`,
+change `location` in terraform.tfvars (`fsn1`, `nbg1` or `hel1`) and retry.
 
 ## Running on AWS
 
@@ -223,7 +224,11 @@ balancers).
   DNS was unavailable, so the k3s download failed silently and cloud-init
   waited for the cluster API forever. Found by reproducing the sequence by
   hand; fixed by waiting for DNS before installing and time-limiting the
-  API wait. 
+  API wait.
+- **Worker did not join the cluster, even though the cloud-init reported success** .
+  Found that the worker script had its own install step without the DNS fix.
+  Fixed with the same DNS wait, plus a check that `k3s-agent` is running, which
+  logs a FATAL error if it isn't.
 
 ## Licence
 
